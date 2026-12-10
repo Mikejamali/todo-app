@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To-Do List</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f4f1ec;
+      color: #222;
+      display: flex;
+      justify-content: center;
+      padding: 48px 16px;
+    }
+    main { width: 100%; max-width: 480px; }
+    h1 { margin: 0 0 20px; font-size: 1.8rem; display: flex; align-items: center; gap: 10px; }
+    .unicorn { width: 3rem; height: 3rem; animation: unicorn-bounce 1.6s ease-in-out infinite; }
+    @keyframes unicorn-bounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .unicorn { animation: none; }
+    }
+    form { display: flex; gap: 8px; }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 1px solid #bbb;
+      border-radius: 6px;
+    }
+    button { font: inherit; cursor: pointer; }
+    #add-button {
+      padding: 10px 16px;
+      background: #2d5a3d;
+      color: white;
+      border: none;
+      border-radius: 6px;
+    }
+    #task-list { list-style: none; margin: 20px 0 0; padding: 0; }
+    #task-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: white;
+      border: 1px solid #e2ddd5;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    #task-list li span { flex: 1; word-break: break-word; }
+    #task-list li.done span { text-decoration: line-through; color: #999; }
+    .priority-option { display: flex; align-items: center; gap: 4px; font-size: 0.9rem; white-space: nowrap; }
+    .badge {
+      background: #c0392b;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .delete-button {
+      background: none;
+      border: none;
+      color: #a33;
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 2px 6px;
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+    .filters { display: flex; gap: 4px; }
+    .filters button {
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: none;
+    }
+    .filters button[aria-pressed="true"] { border-color: #2d5a3d; color: #2d5a3d; }
+    #error { color: #a33; min-height: 1.2em; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>
+      <svg class="unicorn" viewBox="0 0 64 64" aria-hidden="true">
+        <g stroke="#5b3a5e" stroke-width="1.5" stroke-linejoin="round">
+          <circle cx="12" cy="36" r="4" fill="#ff6fa8"/>
+          <circle cx="9" cy="41" r="3.5" fill="#ffd43b"/>
+          <circle cx="11" cy="46" r="3" fill="#74c0fc"/>
+          <rect x="18" y="44" width="5" height="13" rx="2" fill="#fdf0f7"/>
+          <rect x="26" y="44" width="5" height="13" rx="2" fill="#fdf0f7"/>
+          <rect x="34" y="44" width="5" height="13" rx="2" fill="#fdf0f7"/>
+          <rect x="40" y="44" width="5" height="13" rx="2" fill="#fdf0f7"/>
+          <ellipse cx="30" cy="40" rx="16" ry="10" fill="#fdf0f7"/>
+          <path d="M36 34 L42 22 L52 28 L46 40 Z" fill="#fdf0f7" stroke="none"/>
+          <circle cx="48" cy="24" r="9" fill="#fdf0f7"/>
+          <ellipse cx="55" cy="29" rx="6" ry="5" fill="#fdf0f7"/>
+          <circle cx="41" cy="17" r="4" fill="#ff6fa8"/>
+          <circle cx="38" cy="23" r="4" fill="#ffa94d"/>
+          <circle cx="36" cy="29" r="4" fill="#ffd43b"/>
+          <circle cx="35" cy="34" r="3.5" fill="#69db7c"/>
+          <polygon points="42,17 44,9 47,15" fill="#fdf0f7"/>
+          <polygon points="46,15 52,15 51,2" fill="#f6c343"/>
+        </g>
+        <circle cx="50" cy="22" r="1.8" fill="#5b3a5e"/>
+        <circle cx="54" cy="26" r="2" fill="#ff8fb8" opacity="0.7"/>
+        <circle cx="58" cy="29" r="0.9" fill="#5b3a5e"/>
+      </svg>
+      To-Do List
+    </h1>
+    <form id="add-form">
+      <input id="new-task" type="text" placeholder="What needs doing?" aria-label="New task" autocomplete="off">
+      <label class="priority-option">
+        <input id="high-priority" type="checkbox"> High priority
+      </label>
+      <button id="add-button" type="submit">Add</button>
+    </form>
+    <p id="error" role="alert"></p>
+    <ul id="task-list"></ul>
+    <footer>
+      <span id="counter"></span>
+      <div class="filters">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="active" aria-pressed="false">Active</button>
+        <button type="button" data-filter="completed" aria-pressed="false">Completed</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    let tasks = [];
+    let currentFilter = 'all';
+
+    const form = document.getElementById('add-form');
+    const input = document.getElementById('new-task');
+    const list = document.getElementById('task-list');
+    const counter = document.getElementById('counter');
+    const errorBox = document.getElementById('error');
+
+    async function api(method, url, body) {
+      const response = await fetch(url, {
+        method,
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || `Request failed (${response.status})`);
+      }
+      return response.status === 204 ? null : response.json();
+    }
+
+    async function run(action) {
+      errorBox.textContent = '';
+      try {
+        await action();
+      } catch (error) {
+        errorBox.textContent = error.message;
+      }
+      render();
+    }
+
+    function render() {
+      const visible = tasks
+        .filter((task) =>
+          currentFilter === 'all' ? true : currentFilter === 'active' ? !task.done : task.done
+        )
+        .sort((a, b) => Number(Boolean(b.highPriority)) - Number(Boolean(a.highPriority)));
+
+      list.replaceChildren(...visible.map((task) => {
+        const item = document.createElement('li');
+        item.classList.toggle('done', task.done);
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.done;
+        checkbox.setAttribute('aria-label', `Mark "${task.text}" as done`);
+        checkbox.addEventListener('change', () => run(async () => {
+          const updated = await api('PATCH', `/api/tasks/${task.id}`, { done: checkbox.checked });
+          Object.assign(task, updated);
+        }));
+
+        const label = document.createElement('span');
+        label.textContent = task.text;
+
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'delete-button';
+        deleteButton.textContent = '×';
+        deleteButton.setAttribute('aria-label', `Delete "${task.text}"`);
+        deleteButton.addEventListener('click', () => run(async () => {
+          await api('DELETE', `/api/tasks/${task.id}`);
+          tasks = tasks.filter((other) => other.id !== task.id);
+        }));
+
+        if (task.highPriority) {
+          const badge = document.createElement('strong');
+          badge.className = 'badge';
+          badge.textContent = 'HIGH';
+          item.append(checkbox, badge, label, deleteButton);
+        } else {
+          item.append(checkbox, label, deleteButton);
+        }
+        return item;
+      }));
+
+      const remaining = tasks.filter((task) => !task.done).length;
+      counter.textContent = `${remaining} ${remaining === 1 ? 'task' : 'tasks'} left`;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      const highPriorityBox = document.getElementById('high-priority');
+      run(async () => {
+        tasks.push(await api('POST', '/api/tasks', { text, highPriority: highPriorityBox.checked }));
+        input.value = '';
+        highPriorityBox.checked = false;
+      });
+    });
+
+    document.querySelectorAll('.filters button').forEach((button) => {
+      button.addEventListener('click', () => {
+        currentFilter = button.dataset.filter;
+        document.querySelectorAll('.filters button').forEach((other) => {
+          other.setAttribute('aria-pressed', String(other === button));
+        });
+        render();
+      });
+    });
+
+    run(async () => {
+      tasks = await api('GET', '/api/tasks');
+    });
+  </script>
+</body>
+</html>
